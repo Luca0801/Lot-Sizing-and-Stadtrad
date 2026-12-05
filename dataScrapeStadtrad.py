@@ -5,7 +5,14 @@ import time
 
 #url of the public Stadtrad Innsbruck API
 URL = "https://api.nextbike.net/maps/nextbike-live.json?city=199"
-response = requests.get(URL, timeout=30)
+
+for attempt in range(1, 3):
+    response = requests.get(URL, timeout=40)
+    if response.status_code != 429:
+        break
+    print("Too many requests, attempt", attempt, "- waiting 70 seconds")
+    time.sleep(70)
+
 response.raise_for_status()
 data = response.json()
 
